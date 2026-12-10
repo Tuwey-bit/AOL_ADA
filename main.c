@@ -25,13 +25,13 @@ int main() {
         107.609810
     };
 
-    Customer customer = {
-        1,
-        "Computer Store A",
-        "Jakarta",
-        -6.208763,
-        106.845599
+    Customer customer[] = {   
+        {1, "Computer Store A", "Store A", 0.0, 0.0},
+        {2, "Computer Store B", "Store B", 0.0, 0.0 },
+        {3, "Computer Store C", "Store C", 0.0, 0.0},
+        {4, "Computer Store D", "Store D", 0.0, 0.0}
     };
+    int customerCount = sizeof(customer) / sizeof(customer[0]);
 
     Vehicle vehicles[] = {
         {1, "Truck A", 1000.0, 50, 2500, 15000, 1},
@@ -58,9 +58,13 @@ int main() {
 
     // Display customer information
     printf("\n=== CUSTOMER DATA ===\n");
-    printf("ID: %d\n", customer.id);
-    printf("Name: %s\n", customer.name);
-    printf("Address: %s\n", customer.address);
+    for ( int i = 0; i < customerCount; i++) {
+    printf("ID: %d\n", customer[i].id);
+    printf("Name: %s\n", customer[i].name);
+    printf("Address: %s\n", customer[i].address);
+    printf("----------------------\n");
+    }
+    
 
     // Display vehicle information
     printf("\n=== VEHICLE DATA ===\n");
@@ -90,6 +94,11 @@ int main() {
     int storeA = addLocation(&graph, "Store A");
     int storeB = addLocation(&graph, "Store B");
     int storeC = addLocation(&graph, "Store C");
+    int storeD = addLocation(&graph, "Store D");
+
+    //Map customer ID to graph vertex
+    int customerVertex[] = {storeA, storeB, storeC, storeD};
+    int packageDestinations[packageCount];
 
     //add connection and distance
     addEdge(&graph, warehouseA, warehouseB, 10);
@@ -98,6 +107,7 @@ int main() {
     addEdge(&graph, warehouseB, storeC, 4);
     addEdge(&graph, storeA, storeC, 6);
     addEdge(&graph, storeB, storeC, 3);
+    addEdge(&graph, storeC, storeD, 7);
 
     displayGraph(&graph);
 
@@ -158,10 +168,72 @@ int main() {
 
     //display vehicle usage
     for (int i = 0; i <vehicleCount; i++) {
-        printf("%s: %s\n", vehicles[i].name, vehicleUsed[i] ? "Used" ; "Not Used");
+        printf("%s: %s\n", vehicles[i].name, vehicleUsed[i] ? "Used" : "Not Used");
     }
 
     printf("===========================================\n");
+    
+    printf("\n========== DELIVERY COST & TIME ==========\n");
+    double totalOperatingCost = 0;
+    double totalVehicleHours = 0;
+    double maximumDeliveryTime = 0;
+
+    for (int i = 0; i < vehicleCount; i++) {
+        if (vehicleUsed[i] == 1) {
+            double travelDistance = distance[destination];
+            double travelTime = travelDistance / vehicles[i].AvrgSpeed;
+            double distanceCost = travelDistance * vehicles[i].costPerKm;
+            double timeCost = travelTime * vehicles[i].costPerHour;
+            double totalCost = distanceCost + timeCost;
+            totalOperatingCost += totalCost;
+            totalVehicleHours += travelTime;
+
+            if (travelTime > maximumDeliveryTime) {
+                maximumDeliveryTime = travelTime;
+            }
+        
+        printf("\nVehicle: %s\n", vehicles[i].name);
+        printf("Distance: %.2f km\n", travelDistance);
+        printf("Travel Time: %.2f hours\n", travelTime);
+        printf("Distance Cost: Rp%.2f\n", distanceCost);
+        printf("Time Cost: Rp%.2f\n", timeCost);
+        printf("Total Cost: Rp%.2f\n", totalCost);
+        }
+    }
+
+    printf("\n========== TOTAL DELIVERY SUMMARY ==========\n");
+    printf("Total Operating Cost: Rp%.2f\n", totalOperatingCost);
+    printf("Total Vehicle Hours: %.2f hours\n", totalVehicleHours);
+    printf("Estimated Delivery Time: %.2f hours\n", maximumDeliveryTime);
+    printf("============================================\n");
+     
+    printf("\n========== PACKAGE DESTINATION MAPPING ==========\n");
+    for (int i = 0; i < packageCount; i++) {
+        int customerIndex = -1;
+
+        //fig customer based on customer id
+        for (int j = 0; j < customerCount; j++) {
+            if (packages[i].customerId == customer[j].id) {
+                customerIndex = j;
+                break;
+            }
+        }
+        if (customerIndex != -1) {
+            packageDestinations[i] = customerVertex[customerIndex];
+
+        printf("\nPackage: %s\n", packages[i].productName);
+        printf("Customer: %s\n", customer[customerIndex].name);
+        printf("Destination Vertex: %d\n", packageDestinations[i]);
+        } else {
+            packageDestinations[i] = -1;
+
+        printf("\nPackage: %s\n", packages[i].productName);
+        printf("Status: Customer not found!\n");
+    }
+}
+
+printf("\n=================================================\n");        
+        
     
     return 0;
 }
