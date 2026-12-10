@@ -158,10 +158,44 @@ int main() {
 
     //display vehicle usage
     for (int i = 0; i <vehicleCount; i++) {
-        printf("%s: %s\n", vehicles[i].name, vehicleUsed[i] ? "Used" ; "Not Used");
+        printf("%s: %s\n", vehicles[i].name, vehicleUsed[i] ? "Used" : "Not Used");
     }
 
     printf("===========================================\n");
     
+    printf("\n========== DELIVERY COST & TIME ==========\n");
+    double totalOperatingCost = 0;
+    double totalVehicleHours = 0;
+    double maximumDeliveryTime = 0;
+
+    for (int i = 0; i < vehicleCount; i++) {
+        if (vehicleUsed[i] == 1) {
+            double travelDistance = distance[destination];
+            double travelTime = travelDistance / vehicles[i].AvrgSpeed;
+            double distanceCost = travelDistance * vehicles[i].costPerKm;
+            double timeCost = travelTime = vehicles[i].costPerHour;
+            double totalCost = distanceCost + timeCost;
+            totalOperatingCost += totalCost;
+            totalVehicleHours += travelTime;
+
+            if (travelTime > maximumDeliveryTime) {
+                maximumDeliveryTime = travelTime;
+            }
+        
+        printf("\nVehicle: %s\n", vehicles[i].name);
+        printf("Distance: %.2f km\n", travelDistance);
+        printf("Travel Time: %.2f hours\n", travelTime);
+        printf("Distance Cost: Rp%.2f\n", distanceCost);
+        printf("Time Cost: Rp%.2f\n", timeCost);
+        printf("Total Cost: Rp%.2f\n", totalCost);
+        }
+    }
+
+    printf("\n========== TOTAL DELIVERY SUMMARY ==========\n");
+    printf("Total Operating Cost: Rp%.2f\n", totalOperatingCost);
+    printf("Total Vehicle Hours: %.2f hours\n", totalVehicleHours);
+    printf("Estimated Delivery Time: %.2f hours\n", maximumDeliveryTime);
+    printf("============================================\n");
+     
     return 0;
 }
