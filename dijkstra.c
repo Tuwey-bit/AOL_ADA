@@ -12,7 +12,6 @@ void dijkstra(
     int visited[MAX_LOCATIONS] = {0};
     int n = graph->vertexCount;
 
-    //initialize distance and previous
     for (int i = 0; i < n; i++) {
         distance[i] = INF;
         previous[i] = -1;
@@ -21,13 +20,11 @@ void dijkstra(
 
     distance[source] = 0;
 
-    //process all vertices
     for (int count = 0; count < n; count++) {
 
         int minIndex = -1;
         double minDistance = INF;
 
-        //find nearest unvisited vertex
         for (int i = 0; i < n; i++) {
             if (!visited[i] && distance[i] < minDistance) {
             
@@ -36,12 +33,10 @@ void dijkstra(
         }
     }
 
-    //stop if no reachable vertex remains
     if (minIndex == -1) {
         break;
     }
 
-    // mark vertex as visited
     visited[minIndex] = 1;
     for (int i = 0; i < n; i++) {
 
@@ -59,7 +54,6 @@ void dijkstra(
 }
 }
 
-//display shortest path
 void displayShortestPath(
     Graph *graph,
     int source,
@@ -81,7 +75,6 @@ void displayShortestPath(
     int pathCount = 0;
     int current = destination;
 
-    //reconstruct path
     while (current != -1) {
         path[pathCount] = current;
         pathCount++;
@@ -93,15 +86,13 @@ void displayShortestPath(
 
     }
 
-    //check whether source was reached
     if (path[pathCount - 1] != source) {
         printf("No route available!\n");
         return;
    }
-   //display result
-    printf("\n========== SHORTEST ROUTE ==========\n");
+printf("\n========== SHORTEST ROUTE ==========\n");
    printf("Shortest path from %s to %s:\n", graph->locationNames[source], graph->locationNames[destination]);
-   printf("shortest distance to: %s\n", graph->locationNames[source]);
+   printf("Shortest distance to: %s\n", graph->locationNames[destination]);
    printf("Route: ");
    for (int i = pathCount - 1; i >= 0; i--) {
         printf("%s", graph->locationNames[path[i]]);

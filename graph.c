@@ -16,7 +16,6 @@ void initGraph(Graph *graph) {
     }
 }
 
-//add location to graph
 int addLocation(Graph *graph, const char *name) {
     if (graph->vertexCount >= MAX_LOCATIONS) {
         printf("Error: Maximum location reached!\n");
@@ -30,20 +29,16 @@ int addLocation(Graph *graph, const char *name) {
     return index;
 }
 
-//connect two locations
 void addEdge(Graph *graph, int source, int destination, double distance) {
 
-    if (source < 0 || source >= graph->vertexCount || destination < 0 || destination >= graph->vertexCount || distance <= 0) {
-        printf("Error: Invalid edge data!\n");
+    if (source < 0 || destination < 0 || source >= graph->vertexCount || destination >= graph->vertexCount) {
         return;
     }
 
-
     graph->adjacencyMatrix[source][destination] = distance;
-    graph->adjacencyMatrix[destination][source] = distance; // Assuming undirected graph
+    graph->adjacencyMatrix[destination][source] = distance;
 }
 
-//display graph
 void displayGraph(Graph *graph) {
     printf("\n========== GRAPH DISTANCE MATRIX ==========\n\n");
     printf("%-18s", "");

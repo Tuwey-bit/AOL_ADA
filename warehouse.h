@@ -6,9 +6,6 @@ typedef struct {
     char name[50];
     char address[100];
 
-    double latitude;
-    double longitude;
-
 } Warehouse;
 
 #endif

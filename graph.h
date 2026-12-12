@@ -2,11 +2,10 @@
 #define GRAPH_H
 
 #define MAX_LOCATIONS 20
-#define INF 999999
+#define INF 1e9
 
 typedef struct {
     int vertexCount;
-
     char locationNames[MAX_LOCATIONS][50];
     double adjacencyMatrix[MAX_LOCATIONS][MAX_LOCATIONS];
 
