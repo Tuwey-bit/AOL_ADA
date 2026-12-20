@@ -11,9 +11,10 @@
 #include "algorithms/route.h"
 #include "algorithms/floyd_warshall.h"
 #include "algorithms/brute_force.h"
+#include "algorithms/analysis.h"
 
 int main() {
-    
+
     printf("===============================\n");
     printf("HARDWARE DISTRIBUTION SYSTEM\n");
     printf("===============================\n");
@@ -94,8 +95,16 @@ int main() {
     printf("\n=== ASSUMPTIONS & LIMITATIONS ===\n");
     printf("1. Average speed is %.0f km/h, cost per km and cost per hour follow vehicle data.\n", vehicles[0].AvrgSpeed);
     printf("2. Distance between customers is not given, so vehicle passes the warehouse.\n");
-    printf("3. Every vehicle returns to the warehouse after the last delivery.\n");
-    printf("4. Only one warehouse is available, so there is no warehouse selection logic.\n");
+    printf("3. Vehicle departs from warehouse at ");
+    printClockTime(DEPARTURE_TIME);
+    printf(".\n");
+    printf("4. Unloading time is %.2f hours per customer (not given in the case).\n", UNLOADING_TIME_HOURS);
+    if (RETURN_TO_WAREHOUSE) {
+        printf("5. Every vehicle returns to the warehouse after the last delivery.\n");
+    } else {
+        printf("5. Vehicle does not return to the warehouse (open route).\n");
+    }
+    printf("6. Only one warehouse is available, so there is no warehouse selection logic.\n");
     printf("=================================\n");
 
     // graph creation
@@ -127,7 +136,11 @@ int main() {
 
     //floyd warshall
     double allPairsDistance[MAX_LOCATIONS][MAX_LOCATIONS];
+
+    double startTime = getCurrentTimeMs();
     floydWarshall(&graph, allPairsDistance);
+    double floydTime = getCurrentTimeMs() - startTime;
+
     displayAllPairsShortestPaths(&graph, allPairsDistance);
 
 
@@ -173,7 +186,9 @@ int main() {
 
     int source = warehouseA;
 
+    startTime = getCurrentTimeMs();
     dijkstra(&graph, source, distance, previous);
+    double dijkstraTime = getCurrentTimeMs() - startTime;
 
     printf("\n========== PACKAGE ROUTE CALCULATION ==========\n");
 
@@ -206,13 +221,17 @@ int main() {
 
     int packageAssignments[packageCount];
 
+    startTime = getCurrentTimeMs();
     greedy(packages, packageCount, vehicles, vehicleCount, packageAssignments);
+    double greedyTime = getCurrentTimeMs() - startTime;
 
     // delivery route 
 
     double vehicleRouteDistance[vehicleCount];
 
+    startTime = getCurrentTimeMs();
     optimizeVehicleRoutes(&graph, allPairsDistance, source, packageDestinations, packageAssignments, packageCount, vehicleCount, vehicles, vehicleRouteDistance);
+    double routeTime = getCurrentTimeMs() - startTime;
 
     // vehicle usage
 
@@ -236,6 +255,8 @@ int main() {
 
     printf("\n========== VEHICLE USAGE SUMMARY ==========\n");
 
+    int usedVehicleCount = 0;
+    double utilizationSum = 0;
     double totalLoad = 0;
     double totalUsedCapacity = 0;
 
@@ -245,23 +266,20 @@ int main() {
 
             double utilization = vehicleLoad[i] / vehicles[i].capacity * 100.0;
 
+            usedVehicleCount++;
+            utilizationSum += utilization;
             totalLoad += vehicleLoad[i];
             totalUsedCapacity += vehicles[i].capacity;
 
             printf("%s: Used\n", vehicles[i].name);
-
             printf("Packages: ");
-
             int firstPackage = 1;
 
             for (int j = 0; j < packageCount; j++) {
-
                 if (packageAssignments[j] == i) {
-
                     if (!firstPackage) {
                         printf(", ");
                     }
-
                     printf("%s", packages[j].productName);
                     firstPackage = 0;
                 }
@@ -274,10 +292,10 @@ int main() {
         }
     }
 
-    if (totalUsedCapacity > 0) {
-        printf("\nTotal Load / Total Capacity: %.2f kg / %.2f kg (%.2f%%)\n", totalLoad, totalUsedCapacity, totalLoad / totalUsedCapacity * 100.0);
+    if (usedVehicleCount > 0) {
+        printf("\nAverage Utilization (Used Vehicles): %.2f%%\n", utilizationSum / usedVehicleCount);
+        printf("Total Load / Total Capacity: %.2f kg / %.2f kg (%.2f%%)\n", totalLoad, totalUsedCapacity, totalLoad / totalUsedCapacity * 100.0);
     }
-
     printf("===========================================\n");
 
 
@@ -294,7 +312,6 @@ int main() {
         if (!vehicleUsed[i] || vehicleRouteDistance[i] <= 0) {
             continue;
         }
-
         double travelDistance = vehicleRouteDistance[i];
         double travelTime = travelDistance / vehicles[i].AvrgSpeed;
         double distanceCost = travelDistance * vehicles[i].costPerKm;
@@ -307,7 +324,6 @@ int main() {
         if (travelTime > maximumDeliveryTime) {
             maximumDeliveryTime = travelTime;
         }
-
         printf("\nVehicle: %s\n", vehicles[i].name);
         printf("Total Distance: %.2f km\n", travelDistance);
         printf("Travel Time: %.2f hours\n", travelTime);
@@ -319,12 +335,9 @@ int main() {
     // total delivery summary
 
     printf("\n========== TOTAL DELIVERY SUMMARY ==========\n");
-
     printf("Total Operating Cost: Rp%.2f\n", totalOperatingCost);
     printf("Total Vehicle Hours: %.2f hours\n", totalVehicleHours);
-
     printf("Estimated Delivery Time: %.2f hours\n", maximumDeliveryTime);
-
     printf("============================================\n");
 
     // brute force (exact solution) as comparison
@@ -332,7 +345,9 @@ int main() {
     int exactAssignments[packageCount];
     double exactCost = 0;
 
+    startTime = getCurrentTimeMs();
     bruteForce(&graph, allPairsDistance, source, packages, packageCount, packageDestinations, vehicles, vehicleCount, exactAssignments, &exactCost);
+    double bruteForceTime = getCurrentTimeMs() - startTime;
 
     printf("\n========== HEURISTIC vs EXACT COMPARISON ==========\n");
 
@@ -353,6 +368,11 @@ int main() {
     printf("===================================================\n");
 
     displayNearestNeighborQuality(&graph, allPairsDistance, source, packageDestinations, packageAssignments, packageCount, vehicleCount, vehicles, vehicleRouteDistance);
+
+    // algorithm analysis
+
+    displayAlgorithmAnalysis(floydTime, dijkstraTime, greedyTime, routeTime, bruteForceTime);
+
 
     printf("\nDistribution Optimization Completed!\n");
 
