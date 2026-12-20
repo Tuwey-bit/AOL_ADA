@@ -12,4 +12,12 @@ void displayAllPairsShortestPaths(
     double dist[MAX_LOCATIONS][MAX_LOCATIONS]
 );
 
+int getFloydPath(
+    Graph *graph,
+    double dist[MAX_LOCATIONS][MAX_LOCATIONS],
+    int source,
+    int destination,
+    int path[]
+);
+
 #endif

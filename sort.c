@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "sort.h"
+#include "analysis.h"
 
 #include "../models/package.h"
 
@@ -21,9 +22,10 @@ void merge(
     int k = left;
 
     while (i <= middle && j <= right) {
-
         double weightI = getPackageWeight(packages[indices[i]]);
         double weightJ = getPackageWeight(packages[indices[j]]);
+
+        mergeSortOperations++;
 
         if (weightI >= weightJ) {
             temp[k++] = indices[i++];

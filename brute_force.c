@@ -1,9 +1,9 @@
-
 #include <stdio.h>
 
 #include "brute_force.h"
 #include "route.h"
 #include "sort.h"
+#include "analysis.h"
 
 #define BRUTE_FORCE_MAX_PACKAGES 10
 
@@ -17,18 +17,14 @@ int collectVehicleDestinations(
     int destinations[]
 ) {
     int destinationCount = 0;
-
     for (int i = 0; i < packageCount; i++) {
         if (packageAssignments[i] == vehicleIndex) {
-
             int destination = packageDestinations[i];
-
             if (destination < 0 || destination >= vertexCount) {
                 continue;
             }
 
             int alreadyAdded = 0;
-
             for (int j = 0; j < destinationCount; j++) {
                 if (destinations[j] == destination) {
                     alreadyAdded = 1;
@@ -37,6 +33,7 @@ int collectVehicleDestinations(
             }
 
             if (!alreadyAdded && destination != source) {
+
                 if (destinationCount < MAX_LOCATIONS) {
                     destinations[destinationCount] = destination;
                     destinationCount++;
@@ -56,8 +53,6 @@ void permuteRoute(
     int index,
     double *bestDistance
 ) {
-
-    // vheicle return to warehouse
     if (index == destinationCount) {
 
         double totalDistance = 0;
@@ -66,13 +61,16 @@ void permuteRoute(
         for (int i = 0; i < destinationCount; i++) {
             totalDistance += allPairsDistance[currentLocation][destinations[i]];
             currentLocation = destinations[i];
+            bruteForceOperations++;
         }
-
-        totalDistance += allPairsDistance[currentLocation][source];
-
+        if (RETURN_TO_WAREHOUSE) {
+            totalDistance += allPairsDistance[currentLocation][source];
+            bruteForceOperations++;
+        }
         if (totalDistance < *bestDistance) {
             *bestDistance = totalDistance;
         }
+
         return;
     }
 
@@ -88,6 +86,7 @@ void permuteRoute(
         destinations[i] = temporary;
     }
 }
+
 double calculateExactRoute(
     double allPairsDistance[MAX_LOCATIONS][MAX_LOCATIONS],
     int source,
@@ -99,14 +98,12 @@ double calculateExactRoute(
     }
 
     int temporaryDestinations[MAX_LOCATIONS];
-
     for (int i = 0; i < destinationCount; i++) {
         temporaryDestinations[i] = destinations[i];
     }
+
     double bestDistance = INF;
-
     permuteRoute(allPairsDistance, source, temporaryDestinations, destinationCount, 0, &bestDistance);
-
     return bestDistance;
 }
 
@@ -126,13 +123,10 @@ void searchAssignments(
     double *bestCost
 ) {
     if (packageIndex == packageCount) {
-
+        bruteForceAssignments++;
         double totalCost = 0;
-
         for (int v = 0; v < vehicleCount; v++) {
-
             int destinations[MAX_LOCATIONS];
-
             int destinationCount = collectVehicleDestinations(
                 v,
                 packageDestinations,
@@ -153,7 +147,6 @@ void searchAssignments(
 
         if (totalCost < *bestCost) {
             *bestCost = totalCost;
-
             for (int i = 0; i < packageCount; i++) {
                 bestAssignments[i] = currentAssignments[i];
             }
@@ -164,6 +157,7 @@ void searchAssignments(
 
     double packageWeight = getPackageWeight(packages[packageIndex]);
     for (int v = 0; v < vehicleCount; v++) {
+        bruteForceOperations++;
         if (vehicles[v].isAvailable == 1 && packageWeight <= remainingCapacity[v]) {
 
             currentAssignments[packageIndex] = v;
@@ -177,6 +171,7 @@ void searchAssignments(
                 currentAssignments, remainingCapacity,
                 bestAssignments, bestCost
             );
+
             remainingCapacity[v] += packageWeight;
             currentAssignments[packageIndex] = -1;
         }
@@ -196,13 +191,11 @@ void bruteForce(
     double *bestCost
 ) {
     *bestCost = INF;
-
     for (int i = 0; i < packageCount; i++) {
         bestAssignments[i] = -1;
     }
 
     printf("\n========== BRUTE FORCE (EXACT SOLUTION) ==========\n");
-
     if (packageCount > BRUTE_FORCE_MAX_PACKAGES || packageCount <= 0 || vehicleCount <= 0) {
         printf("Brute force skipped: too many packages for exact search.\n");
         printf("==================================================\n");
@@ -215,13 +208,16 @@ void bruteForce(
     for (int i = 0; i < packageCount; i++) {
         currentAssignments[i] = -1;
     }
-
     for (int i = 0; i < vehicleCount; i++) {
         remainingCapacity[i] = vehicles[i].capacity;
     }
 
-    searchAssignments(graph, allPairsDistance, source, packages, packageCount, 
-        packageDestinations, vehicles, vehicleCount, 0, currentAssignments, remainingCapacity, 
+    searchAssignments(
+        graph, allPairsDistance, source,
+        packages, packageCount, packageDestinations,
+        vehicles, vehicleCount,
+        0,
+        currentAssignments, remainingCapacity,
         bestAssignments, bestCost
     );
 
@@ -230,6 +226,8 @@ void bruteForce(
         printf("==================================================\n");
         return;
     }
+
+    printf("Assignments Checked: %lld\n", bruteForceAssignments);
 
     for (int v = 0; v < vehicleCount; v++) {
         int destinations[MAX_LOCATIONS];
@@ -244,12 +242,10 @@ void bruteForce(
         );
 
         printf("\nVehicle: %s\n", vehicles[v].name);
-
         if (destinationCount == 0) {
             printf("No delivery assigned.\n");
             continue;
         }
-
         printf("Packages: ");
 
         int first = 1;
@@ -285,11 +281,8 @@ void displayNearestNeighborQuality(
     double vehicleRouteDistance[]
 ) {
     printf("\n========== NEAREST NEIGHBOR QUALITY ==========\n");
-
     for (int v = 0; v < vehicleCount; v++) {
-
         int destinations[MAX_LOCATIONS];
-
         int destinationCount = collectVehicleDestinations(
             v,
             packageDestinations,
@@ -299,17 +292,14 @@ void displayNearestNeighborQuality(
             source,
             destinations
         );
-
         if (destinationCount == 0) {
             continue;
         }
 
         double exactDistance = calculateExactRoute(allPairsDistance, source, destinations, destinationCount);
-
         printf("\nVehicle: %s\n", vehicles[v].name);
         printf("Nearest Neighbor Route: %.2f km\n", vehicleRouteDistance[v]);
         printf("Exact Route: %.2f km\n", exactDistance);
-
         if (exactDistance > 0) {
             printf("Route Ratio: %.4f\n", vehicleRouteDistance[v] / exactDistance);
         }

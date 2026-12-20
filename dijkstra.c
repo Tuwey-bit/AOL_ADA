@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "dijkstra.h"
+#include "analysis.h"
 
 void dijkstra(
     Graph *graph,
-
     int source,
     double distance[],
     int previous[]
@@ -21,11 +21,11 @@ void dijkstra(
     distance[source] = 0;
 
     for (int count = 0; count < n; count++) {
-
         int minIndex = -1;
         double minDistance = INF;
 
         for (int i = 0; i < n; i++) {
+            dijkstraOperations++;
             if (!visited[i] && distance[i] < minDistance) {
             
             minDistance = distance[i];
@@ -39,8 +39,10 @@ void dijkstra(
 
     visited[minIndex] = 1;
     for (int i = 0; i < n; i++) {
+        dijkstraOperations++;
 
         double weight = graph->adjacencyMatrix[minIndex][i];
+
         if (!visited[i] && weight != INF) {
 
             double newDistance = distance[minIndex] + weight;
@@ -65,7 +67,6 @@ void displayShortestPath(
         printf("Invald location!\n");
         return;
     }
-
     if (distance[destination] == INF) {
         printf("No route available!\n");
         return;
@@ -86,14 +87,17 @@ void displayShortestPath(
 
     }
 
+
     if (path[pathCount - 1] != source) {
         printf("No route available!\n");
         return;
    }
-printf("\n========== SHORTEST ROUTE ==========\n");
+
+   printf("\n========== SHORTEST ROUTE ==========\n");
    printf("Shortest path from %s to %s:\n", graph->locationNames[source], graph->locationNames[destination]);
    printf("Shortest distance to: %s\n", graph->locationNames[destination]);
    printf("Route: ");
+   
    for (int i = pathCount - 1; i >= 0; i--) {
         printf("%s", graph->locationNames[path[i]]);
         if (i > 0) {

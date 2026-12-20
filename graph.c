@@ -31,12 +31,13 @@ int addLocation(Graph *graph, const char *name) {
 
 void addEdge(Graph *graph, int source, int destination, double distance) {
 
-    if (source < 0 || destination < 0 || source >= graph->vertexCount || destination >= graph->vertexCount) {
+    if (source < 0 || destination < 0 || source >= graph->vertexCount || destination >= graph->vertexCount) 
+    {
         return;
     }
 
     graph->adjacencyMatrix[source][destination] = distance;
-    graph->adjacencyMatrix[destination][source] = distance;
+    graph->adjacencyMatrix[destination][source] = distance; // Assuming undirected graph
 }
 
 void displayGraph(Graph *graph) {
